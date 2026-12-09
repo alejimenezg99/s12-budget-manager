@@ -2,8 +2,10 @@
 
 # Imports
 
-from s12_budget_manager.storage import load_transactions, save_transactions
+import argparse
+from s12_budget_manager.storage import load_transactions, save_transactions, load_dataframe, split_valid_invalid
 from s12_budget_manager.services import add_transaction, summarize, totals_by_category, filter_by_kind
+from s12_budget_manager.analysis import overview, monthly_summary, expense_ranking, category_percentages
 
 # Constant
 
@@ -51,9 +53,9 @@ def summary_flow(transactions):
     for category, amount in total_by_cat.items():
         print(f"{category.capitalize()}, {amount}")
 
-# Main function
+# Interactive Menu
 
-def main():
+def run_menu():
     transactions, errors = load_transactions(DATA_PATH)
     if len(errors) > 0:
         print (f"Skipped {len(errors)} invalid rows")
@@ -73,3 +75,75 @@ def main():
             break
         else:
             print (f"Invalid option '{selection}'. Choose 1-4")
+
+# Analysis Commands
+
+def load_for_analysis(path):
+    """Load and validate a CSV. Returns (valid, invalid), or None if the file cannot be read."""
+    try:
+        df = load_dataframe(path)
+    except (FileNotFoundError, ValueError) as e:
+        print(f"Error: {e}")
+        return None
+    valid, invalid = split_valid_invalid(df)
+    print(f"Loaded '{path}': {len(df)} rows, {len(valid)} valid, {len(invalid)} invalid")
+    return valid, invalid
+
+
+def print_table(title, table):
+    """Print a title and a DataFrame without the pandas index."""
+    print(f"\n== {title} ==")
+    if table.empty:
+        print("(no rows)")
+    else:
+        print(table.to_string(index=False))
+
+
+def print_denominators(valid):
+    """State the denominator of the percentages: total expenses of each currency."""
+    table = overview(valid)
+    parts = [
+        f"{currency}: {expenses}"
+        for currency, expenses in zip(table["currency"], table["expenses"])
+        if expenses > 0
+    ]
+    print("Share = category total / total expenses of the same currency (" + ", ".join(parts) + ")")
+
+
+def analyse_command(args):
+    data = load_for_analysis(args.file)
+    if data is None:
+        return
+    valid, invalid = data
+    print_table("Invalid rows (not used in the analysis)", invalid)
+    if valid.empty:
+        print("\nNo valid transactions to analyse.")
+        return
+    print_table("Overview per currency", overview(valid))
+    print_table("Monthly summary per currency", monthly_summary(valid))
+    print_table("Expense ranking per currency", expense_ranking(valid))
+    print_table("Share of expenses per category (%)", category_percentages(valid))
+    print_denominators(valid)
+
+
+def build_parser():
+    parser = argparse.ArgumentParser(
+        prog="s12-budget-manager",
+        description="Personal budget manager. Without a command, opens the interactive menu.",
+    )
+    commands = parser.add_subparsers(dest="command")
+
+    analyse = commands.add_parser("analyse", help="validate a CSV and print every report")
+    analyse.add_argument("file", help="CSV file with transactions")
+
+    return parser
+
+# Main Function
+
+def main():
+    args = build_parser().parse_args()
+    if args.command == "analyse":
+        analyse_command(args)
+    else:
+        run_menu()
+        

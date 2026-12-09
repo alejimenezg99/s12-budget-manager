@@ -52,3 +52,12 @@
 | Filter validators location | `validation.py` (`validate_year_month`, `validate_filter_category`) | Inside `analysis.py` | All input rules live in one module, same pattern as Practice 1 |
 | Combining filters | Optional arguments joined with a boolean mask (`&`) | Separate functions per filter | One function covers month, category or both ("and/or") |
 | Valid month with no data | Empty table, no error | Error message | `2025-01` is a correct input; only malformed input is an error |
+
+## Step 4 – Command line
+
+| Decision | Chosen | Alternatives considered | Why |
+|---|---|---|---|
+| Command style | `argparse` subcommands; no command opens the Practice 1 menu | Only subcommands; new options in the menu | Real terminal commands as required, and Practice 1 keeps working unchanged |
+| Module | Extend `cli.py` | New `analysis_cli.py` | One entry point; everything that prints lives in one module |
+| File errors | Caught in the CLI and shown as one-line messages | Let the traceback show | The user sees what went wrong, not Python internals |
+| No valid rows | Message "No valid transactions to analyse." | Print empty tables | Clear for the user and for the demo |
