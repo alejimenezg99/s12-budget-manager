@@ -54,3 +54,48 @@ def load_dataframe(path):
             f"Expected: {', '.join(FIELDNAMES)}"
         )
     return df
+
+def split_valid_invalid(df):
+    """Split rows into valid transactions and a report of invalid rows.
+
+    Duplicate ids: every row that shares an id is invalid (none is guessed).
+    The DataFrame and the original file are not modified.
+    """
+    row_numbers = df.index + 2
+    ids = df["id"].str.strip()
+    is_duplicate = ids.duplicated(keep=False)
+
+    valid_records = []
+    problems = []
+    for index, row in df.iterrows():
+        row_number = index + 2
+        if is_duplicate[index]:
+            same_id_rows = row_numbers[ids == ids[index]]
+            rows_text = ", ".join(str(number) for number in same_id_rows)
+            problems.append({
+                "row_number": row_number,
+                "id": row["id"],
+                "reason": f"duplicate id '{ids[index]}' (rows {rows_text})",
+            })
+            continue
+        try:
+            transaction = build_transaction(
+                row["id"], row["date"], row["kind"],
+                row["category"], row["amount"], row["currency"],
+            )
+        except ValueError as e:
+            problems.append({"row_number": row_number, "id": row["id"], "reason": str(e)})
+            continue
+        valid_records.append({
+            "row_number": row_number,
+            "id": transaction.id,
+            "date": transaction.date,
+            "kind": transaction.kind,
+            "category": transaction.category,
+            "amount": transaction.amount,
+            "currency": transaction.currency,
+        })
+
+    valid = pd.DataFrame(valid_records, columns=["row_number"] + FIELDNAMES)
+    invalid = pd.DataFrame(problems, columns=["row_number", "id", "reason"])
+    return valid, invalid
