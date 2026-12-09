@@ -61,3 +61,5 @@
 | Module | Extend `cli.py` | New `analysis_cli.py` | One entry point; everything that prints lives in one module |
 | File errors | Caught in the CLI and shown as one-line messages | Let the traceback show | The user sees what went wrong, not Python internals |
 | No valid rows | Message "No valid transactions to analyse." | Print empty tables | Clear for the user and for the demo |
+| Filter with no options | Error "use --month and/or --category" | Show all rows | A filter without criteria is probably a mistake; `analyse` already shows everything |
+| Filter output | Matching rows plus their `overview` totals | Rows only | Reuses an existing report and answers "how much?" directly |

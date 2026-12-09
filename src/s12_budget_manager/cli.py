@@ -5,7 +5,7 @@
 import argparse
 from s12_budget_manager.storage import load_transactions, save_transactions, load_dataframe, split_valid_invalid
 from s12_budget_manager.services import add_transaction, summarize, totals_by_category, filter_by_kind
-from s12_budget_manager.analysis import overview, monthly_summary, expense_ranking, category_percentages
+from s12_budget_manager.analysis import overview, monthly_summary, expense_ranking, category_percentages, filter_transactions
 
 # Constant
 
@@ -126,6 +126,23 @@ def analyse_command(args):
     print_denominators(valid)
 
 
+def filter_command(args):
+    if args.month is None and args.category is None:
+        print("Error: use --month and/or --category")
+        return
+    data = load_for_analysis(args.file)
+    if data is None:
+        return
+    valid, invalid = data
+    try:
+        result = filter_transactions(valid, args.month, args.category)
+    except ValueError as e:
+        print(f"Error: {e}")
+        return
+    print_table(f"Transactions (month={args.month}, category={args.category})", result)
+    print_table("Totals of the filtered transactions", overview(result))
+
+
 def build_parser():
     parser = argparse.ArgumentParser(
         prog="s12-budget-manager",
@@ -135,6 +152,10 @@ def build_parser():
 
     analyse = commands.add_parser("analyse", help="validate a CSV and print every report")
     analyse.add_argument("file", help="CSV file with transactions")
+    filter_ = commands.add_parser("filter", help="show transactions of a year-month and/or category")
+    filter_.add_argument("file", help="CSV file with transactions")
+    filter_.add_argument("--month", help="year-month as YYYY-MM, e.g. 2026-11")
+    filter_.add_argument("--category", help="category, e.g. groceries")
 
     return parser
 
@@ -144,6 +165,7 @@ def main():
     args = build_parser().parse_args()
     if args.command == "analyse":
         analyse_command(args)
+    elif args.command == "filter":
+        filter_command(args)
     else:
         run_menu()
-        
