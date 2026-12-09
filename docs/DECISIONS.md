@@ -23,3 +23,13 @@
 |---|---|---|
 | Terminal opened in the parent folder: git showed my whole home folder | `cd s12_budget_manager` before any git/uv command | Always check the prompt ends in the project folder |
 | IndentationError after editing `validate_currency` | Aligned both lines of the `if` block to the same level | Lines inside the same block must start at the same column |
+
+## Step 2 – Data quality
+
+| Decision | Chosen | Alternatives considered | Why |
+|---|---|---|---|
+| ID rule | Uppercase `T` + one or more digits | `T` + exactly 3 digits; any non-empty text | Matches how Practice 1 generates and reads IDs (`int(id[1:])`), still allows T1000, and rejects `t003` instead of silently merging it with `T003` |
+| Duplicate IDs | Flag all occurrences as invalid | Keep the first; keep all and warn | We cannot know which row is correct, so none is guessed and no transaction is counted twice |
+| Row validation | Reuse `build_transaction` from Practice 1 | Rewrite the rules with vectorised pandas operations | One set of rules and messages for the menu and the analysis; the rules cannot drift apart |
+| Module | Extend `storage.py` | New `quality.py` module | Keeps all file reading in one place |
+| Invalid-rows report | DataFrame with `row_number`, `id`, `reason` | List of text messages | Easy to print, test and export as CSV |

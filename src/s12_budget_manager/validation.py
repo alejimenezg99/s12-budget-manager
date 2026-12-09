@@ -53,11 +53,18 @@ def validate_currency(raw) -> str:
         raise ValueError(f"currency '{raw}' is not valid. Choose one of: {options}")
     return parsed_currency
 
+def validate_id(raw) -> str:
+    parsed_id = raw.strip()
+    if not (parsed_id.startswith("T") and parsed_id[1:].isdecimal()):
+        raise ValueError(f"id '{raw}' is not valid. Use 'T' followed by digits, e.g. T001")
+    return parsed_id
+
 def build_transaction(id, raw_date, raw_kind, raw_category, raw_amount, raw_currency) -> Transaction:
+    id_var = validate_id(id)
     date_var = validate_date(raw_date)
     kind_var = validate_kind(raw_kind)
     category_var = validate_category(raw_category, kind_var)
     amount_var = validate_amount(raw_amount)
     currency_var = validate_currency(raw_currency)
-    return Transaction(id, date_var, kind_var, category_var, amount_var, currency_var)
+    return Transaction(id_var, date_var, kind_var, category_var, amount_var, currency_var)
 
