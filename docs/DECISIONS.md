@@ -25,6 +25,7 @@
 | IndentationError after editing `validate_currency` | Aligned both lines of the `if` block to the same level | Lines inside the same block must start at the same column |
 | Practice 1 loaded both rows with id T003 | `duplicated(keep=False)` marks every row that shares an id; the report lists all their row numbers | A rule that was a "known limitation" in Release 1 became a requirement in Release 2 |
 | `UnboundLocalError` in `filter` without `--export` | The export block was only partly indented under `if args.export:`, so it always ran | Indented the whole block; tested the command with and without the flag |
+| pytest found 9 tests instead of 10 | Two test functions had the same name, so the second silently replaced the first | Renamed them; always check the number of collected tests |
 
 ## Step 2 – Data quality
 
@@ -68,3 +69,12 @@
 | Export location and names | `exports/<source>_<report>.csv`, ignored by git | Next to the source in `data/`; timestamped folders | Never touches the original; names say where the data came from and what it is; files can be regenerated |
 | Writing files | `export_dataframe` in `storage.py`, refuses the source path | `to_csv` directly in the CLI | All file reading and writing stays in the storage layer |
 | Filtered export | `filter ... --export` | A separate export option | The filter values are already there; the file name records them |
+
+
+## Step 5 – Tests
+
+| Decision | Chosen | Alternatives considered | Why |
+|---|---|---|---|
+| Practice 1 tests | Wrapped each block in a `test_` function | Keep them as plain scripts | One command (`uv run pytest`) runs everything and reports each test by name |
+| Test data | Sample files for normal and invalid cases; `tmp_path` for boundary and export cases | Small DataFrames built inside each test | Tests use the same files we verified by hand; temporary files never touch `data/` or `exports/` |
+| Scope | Storage and analysis functions, plus the CLI commands | Functions only | Also checks what the user actually sees and that the original file is not modified |
