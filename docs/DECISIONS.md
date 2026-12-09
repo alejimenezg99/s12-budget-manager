@@ -79,3 +79,5 @@
 | Practice 1 tests | Wrapped each block in a `test_` function | Keep them as plain scripts | One command (`uv run pytest`) runs everything and reports each test by name |
 | Test data | Sample files for normal and invalid cases; `tmp_path` for boundary and export cases | Small DataFrames built inside each test | Tests use the same files we verified by hand; temporary files never touch `data/` or `exports/` |
 | Scope | Storage and analysis functions, plus the CLI commands | Functions only | Also checks what the user actually sees and that the original file is not modified |
+| Testing the CLI | `main(argv=None)` receives the arguments; `capsys` captures the output | Run the program as a subprocess | Fast, no extra tools, and the program behaves the same from the terminal |
+| Export test location | `monkeypatch.chdir(tmp_path)` | Write to the real `exports/` and delete afterwards | The real folders are never touched, even if a test fails |
