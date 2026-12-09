@@ -3,6 +3,7 @@
 # Imports
 import csv
 from pathlib import Path
+import pandas as pd
 from s12_budget_manager.validation import build_transaction
 
 # Define a constant that has the attributes of a Transaction
@@ -34,3 +35,22 @@ def load_transactions(path):
             except ValueError as e:
                 errors.append(f"Row {row_number}: {e}")
     return transactions, errors
+
+# Practice 2: pandas loading for the analysis.
+# Read-only: these functions never write to the original file.
+
+def load_dataframe(path):
+    """Read the CSV into a DataFrame of text values and check the schema."""
+    if not Path(path).exists():
+        raise FileNotFoundError(f"File not found: '{path}'")
+    try:
+        df = pd.read_csv(path, dtype=str, keep_default_na=False)
+    except pd.errors.EmptyDataError:
+        raise ValueError(f"File '{path}' is empty: it has no header and no rows") from None
+    missing = [column for column in FIELDNAMES if column not in df.columns]
+    if missing:
+        raise ValueError(
+            f"File '{path}' is missing columns: {', '.join(missing)}. "
+            f"Expected: {', '.join(FIELDNAMES)}"
+        )
+    return df

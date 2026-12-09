@@ -33,3 +33,4 @@
 | Row validation | Reuse `build_transaction` from Practice 1 | Rewrite the rules with vectorised pandas operations | One set of rules and messages for the menu and the analysis; the rules cannot drift apart |
 | Module | Extend `storage.py` | New `quality.py` module | Keeps all file reading in one place |
 | Invalid-rows report | DataFrame with `row_number`, `id`, `reason` | List of text messages | Easy to print, test and export as CSV |
+| Reading the CSV | `dtype=str`, `keep_default_na=False` | pandas defaults (automatic numbers and NaN) | Values reach the validators exactly as written: `62.40` keeps its digits for `Decimal`, and empty or "NA" cells are rejected with a clear message instead of silently becoming NaN |
