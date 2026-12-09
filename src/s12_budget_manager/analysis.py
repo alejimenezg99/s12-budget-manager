@@ -34,3 +34,15 @@ def overview(valid):
     ).reset_index()
     table["balance"] = table["income"] - table["expenses"]
     return table
+
+# Report 2: monthly summary
+
+def monthly_summary(valid):
+    """Income, expenses and balance for each year-month and currency."""
+    df = add_analysis_columns(valid)
+    table = df.groupby(["year_month", "currency"]).agg(
+        income=("income", "sum"),
+        expenses=("expenses", "sum"),
+    ).reset_index()
+    table["balance"] = table["income"] - table["expenses"]
+    return table
