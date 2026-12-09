@@ -34,7 +34,7 @@ def add_flow(transactions):
     raw_kind = input("Kind (income/expense): ")
     raw_category = input("Category from defined fields: ")
     raw_amount = input("Positive amount in #.#0 format (e.g. 18.50): ")
-    raw_currency = input("Currency (EUR): ")
+    raw_currency = input("Currency (EUR, USD or COP): ")
     try:
         new_transaction = add_transaction(transactions, raw_date, raw_kind, raw_category, raw_amount, raw_currency)
         save_transactions(DATA_PATH, transactions)
