@@ -99,3 +99,12 @@ def split_valid_invalid(df):
     valid = pd.DataFrame(valid_records, columns=["row_number"] + FIELDNAMES)
     invalid = pd.DataFrame(problems, columns=["row_number", "id", "reason"])
     return valid, invalid
+
+def export_dataframe(table, out_path, source_path):
+    """Write a report to CSV. Never writes over the source file."""
+    out_path = Path(out_path)
+    if out_path.resolve() == Path(source_path).resolve():
+        raise ValueError(f"Refusing to overwrite the source file '{source_path}'")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    table.to_csv(out_path, index=False)
+    

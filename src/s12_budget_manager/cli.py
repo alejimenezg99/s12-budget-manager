@@ -3,13 +3,21 @@
 # Imports
 
 import argparse
-from s12_budget_manager.storage import load_transactions, save_transactions, load_dataframe, split_valid_invalid
+from pathlib import Path
+from s12_budget_manager.storage import load_transactions, save_transactions, load_dataframe, split_valid_invalid, export_dataframe
 from s12_budget_manager.services import add_transaction, summarize, totals_by_category, filter_by_kind
 from s12_budget_manager.analysis import overview, monthly_summary, expense_ranking, category_percentages, filter_transactions
 
 # Constant
 
 DATA_PATH = "data/transactions.csv"
+EXPORT_DIR = "exports"
+REPORTS = {
+    "overview": overview,
+    "monthly_summary": monthly_summary,
+    "expense_ranking": expense_ranking,
+    "category_percentages": category_percentages,
+}
 
 # Function with Menu printed
 
@@ -141,6 +149,34 @@ def filter_command(args):
         return
     print_table(f"Transactions (month={args.month}, category={args.category})", result)
     print_table("Totals of the filtered transactions", overview(result))
+    if args.export:
+        parts = [Path(args.file).stem, "filtered"]
+        if args.month is not None:
+            parts.append(args.month.strip())
+        if args.category is not None:
+            parts.append(args.category.strip().lower())
+        out_path = Path(EXPORT_DIR) / ("_".join(parts) + ".csv")
+        export_dataframe(result, out_path, args.file)
+        print(f"\nSaved {out_path} ({len(result)} rows)")
+
+
+def export_command(args):
+    data = load_for_analysis(args.file)
+    if data is None:
+        return
+    valid, invalid = data
+    if args.report == "all":
+        names = list(REPORTS) + ["invalid_rows"]
+    else:
+        names = [args.report]
+    for name in names:
+        if name == "invalid_rows":
+            table = invalid
+        else:
+            table = REPORTS[name](valid)
+        out_path = Path(EXPORT_DIR) / f"{Path(args.file).stem}_{name}.csv"
+        export_dataframe(table, out_path, args.file)
+        print(f"Saved {out_path} ({len(table)} rows)")
 
 
 def build_parser():
@@ -156,7 +192,12 @@ def build_parser():
     filter_.add_argument("file", help="CSV file with transactions")
     filter_.add_argument("--month", help="year-month as YYYY-MM, e.g. 2026-11")
     filter_.add_argument("--category", help="category, e.g. groceries")
-
+    filter_.add_argument("--export", action="store_true", help=f"also save the result as CSV in {EXPORT_DIR}/")
+    export = commands.add_parser("export", help=f"save reports as CSV files in {EXPORT_DIR}/")
+    export.add_argument("file", help="CSV file with transactions")
+    export.add_argument("--report", choices=list(REPORTS) + ["invalid_rows", "all"], default="all",
+                        help="report to export (default: all)")
+    
     return parser
 
 # Main Function
@@ -167,5 +208,7 @@ def main():
         analyse_command(args)
     elif args.command == "filter":
         filter_command(args)
+    elif args.command == "export":
+        export_command(args)
     else:
         run_menu()

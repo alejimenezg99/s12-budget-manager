@@ -24,6 +24,7 @@
 | Terminal opened in the parent folder: git showed my whole home folder | `cd s12_budget_manager` before any git/uv command | Always check the prompt ends in the project folder |
 | IndentationError after editing `validate_currency` | Aligned both lines of the `if` block to the same level | Lines inside the same block must start at the same column |
 | Practice 1 loaded both rows with id T003 | `duplicated(keep=False)` marks every row that shares an id; the report lists all their row numbers | A rule that was a "known limitation" in Release 1 became a requirement in Release 2 |
+| `UnboundLocalError` in `filter` without `--export` | The export block was only partly indented under `if args.export:`, so it always ran | Indented the whole block; tested the command with and without the flag |
 
 ## Step 2 – Data quality
 
@@ -63,3 +64,7 @@
 | No valid rows | Message "No valid transactions to analyse." | Print empty tables | Clear for the user and for the demo |
 | Filter with no options | Error "use --month and/or --category" | Show all rows | A filter without criteria is probably a mistake; `analyse` already shows everything |
 | Filter output | Matching rows plus their `overview` totals | Rows only | Reuses an existing report and answers "how much?" directly |
+| What export saves | `--report` with one report or `all` (default) | Always everything; one report only | One command for the demo, and control when only one table is needed |
+| Export location and names | `exports/<source>_<report>.csv`, ignored by git | Next to the source in `data/`; timestamped folders | Never touches the original; names say where the data came from and what it is; files can be regenerated |
+| Writing files | `export_dataframe` in `storage.py`, refuses the source path | `to_csv` directly in the CLI | All file reading and writing stays in the storage layer |
+| Filtered export | `filter ... --export` | A separate export option | The filter values are already there; the file name records them |
