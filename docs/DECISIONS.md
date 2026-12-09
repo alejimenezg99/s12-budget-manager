@@ -49,3 +49,6 @@
 | Percentage denominator | Total expenses of the same currency | Total income; total of all currencies | Shares of spending only make sense within one currency; income arrives in another currency |
 | Showing the denominator | Stated once in the CLI output, not as a column | A `total_expenses` column on every row | Less repetition in the table; the requirement is still met |
 | Rounding | Each share rounded to 2 decimals | Adjust the largest share so they sum to 100 | Simple and honest; EUR shares sum to 100.01, documented as a limitation |
+| Filter validators location | `validation.py` (`validate_year_month`, `validate_filter_category`) | Inside `analysis.py` | All input rules live in one module, same pattern as Practice 1 |
+| Combining filters | Optional arguments joined with a boolean mask (`&`) | Separate functions per filter | One function covers month, category or both ("and/or") |
+| Valid month with no data | Empty table, no error | Error message | `2025-01` is a correct input; only malformed input is an error |

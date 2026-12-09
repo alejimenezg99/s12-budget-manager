@@ -3,7 +3,7 @@
 # Imports
 
 from s12_budget_manager.models import Transaction, VALID_KINDS, VALID_INCOME, VALID_EXPENSES, VALID_CURRENCIES
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from decimal import InvalidOperation
 
@@ -68,3 +68,24 @@ def build_transaction(id, raw_date, raw_kind, raw_category, raw_amount, raw_curr
     currency_var = validate_currency(raw_currency)
     return Transaction(id_var, date_var, kind_var, category_var, amount_var, currency_var)
 
+# Validations of the filter values typed by the user
+
+def validate_year_month(raw) -> str:
+    year_month = raw.strip()
+    try:
+        datetime.strptime(year_month, "%Y-%m")
+        is_valid = len(year_month) == 7
+    except ValueError:
+        is_valid = False
+    if not is_valid:
+        raise ValueError(f"year-month '{raw}' is not valid. Use YYYY-MM, e.g. 2026-11")
+    return year_month
+
+
+def validate_filter_category(raw) -> str:
+    parsed_category = raw.strip().lower()
+    allowed = VALID_INCOME | VALID_EXPENSES
+    if parsed_category not in allowed:
+        options = ", ".join(sorted(allowed))
+        raise ValueError(f"category '{raw}' is not valid. Choose one of: {options}")
+    return parsed_category

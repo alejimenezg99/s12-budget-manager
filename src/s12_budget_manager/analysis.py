@@ -7,6 +7,7 @@ Every monetary total is calculated separately for each currency.
 
 from decimal import Decimal
 import pandas as pd
+from s12_budget_manager.validation import validate_year_month, validate_filter_category
 
 # Constant
 
@@ -84,3 +85,16 @@ def category_percentages(valid):
         "share_pct": "N/A",
     })
     return pd.concat([table, na_rows], ignore_index=True)
+
+# Report 5: filtered view
+
+def filter_transactions(valid, year_month=None, category=None):
+    """Valid transactions of one year-month and/or one category. None means no filter."""
+    mask = pd.Series(True, index=valid.index)
+    if year_month is not None:
+        year_month = validate_year_month(year_month)
+        mask &= add_analysis_columns(valid)["year_month"] == year_month
+    if category is not None:
+        category = validate_filter_category(category)
+        mask &= valid["category"] == category
+    return valid[mask]
