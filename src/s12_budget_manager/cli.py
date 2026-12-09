@@ -202,8 +202,8 @@ def build_parser():
 
 # Main Function
 
-def main():
-    args = build_parser().parse_args()
+def main(argv=None):
+    args = build_parser().parse_args(argv)
     if args.command == "analyse":
         analyse_command(args)
     elif args.command == "filter":

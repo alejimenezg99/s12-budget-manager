@@ -26,6 +26,7 @@
 | Practice 1 loaded both rows with id T003 | `duplicated(keep=False)` marks every row that shares an id; the report lists all their row numbers | A rule that was a "known limitation" in Release 1 became a requirement in Release 2 |
 | `UnboundLocalError` in `filter` without `--export` | The export block was only partly indented under `if args.export:`, so it always ran | Indented the whole block; tested the command with and without the flag |
 | pytest found 9 tests instead of 10 | Two test functions had the same name, so the second silently replaced the first | Renamed them; always check the number of collected tests |
+| CLI tests failed with `TypeError: main() takes 0 positional arguments` | Tests pass the arguments as a list, but `main` only read them from the terminal | Added `argv=None` to `main` and passed it to `parse_args` |
 
 ## Step 2 – Data quality
 
