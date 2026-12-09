@@ -23,6 +23,7 @@
 |---|---|---|
 | Terminal opened in the parent folder: git showed my whole home folder | `cd s12_budget_manager` before any git/uv command | Always check the prompt ends in the project folder |
 | IndentationError after editing `validate_currency` | Aligned both lines of the `if` block to the same level | Lines inside the same block must start at the same column |
+| Practice 1 loaded both rows with id T003 | `duplicated(keep=False)` marks every row that shares an id; the report lists all their row numbers | A rule that was a "known limitation" in Release 1 became a requirement in Release 2 |
 
 ## Step 2 – Data quality
 
@@ -34,3 +35,14 @@
 | Module | Extend `storage.py` | New `quality.py` module | Keeps all file reading in one place |
 | Invalid-rows report | DataFrame with `row_number`, `id`, `reason` | List of text messages | Easy to print, test and export as CSV |
 | Reading the CSV | `dtype=str`, `keep_default_na=False` | pandas defaults (automatic numbers and NaN) | Values reach the validators exactly as written: `62.40` keeps its digits for `Decimal`, and empty or "NA" cells are rejected with a clear message instead of silently becoming NaN |
+
+## Step 3 – Analysis
+
+| Decision | Chosen | Alternatives considered | Why |
+|---|---|---|---|
+| Module | New `analysis.py` | Extend `services.py` | `services.py` keeps the Practice 1 logic on lists; the DataFrame reports live apart, so storage reads, analysis calculates and cli shows |
+| Currency separation | `groupby("currency")` in every report | Convert everything to one currency | No exchange rates are available; adding COP and EUR would give a meaningless number |
+| Income/expenses | Two derived columns with `where`, zero-filled with `Decimal("0")` | Filter by kind inside each report | Each total is a simple sum and stays an exact `Decimal` |
+| Monthly summary shape | One row per year-month and currency | Wide table with one column per currency | Easy to filter, sort and export; works for any number of currencies |
+| No expenses in a currency | Row with share `N/A` | Printed message only | The N/A is visible in the output and in the exported CSV |
+| Invalid filter values | Rejected with a message | Return an empty result | A typo such as "grocerie" must not look like a month without spending |
