@@ -4,7 +4,7 @@ T002,2026-03-31,expense,rent,200,eur
 T003,2026-02-30,expense,cinema,20,EUR
 T004,2026-06-01,expense,other,,EUR
 T005,2026-08-09,expense,other,-20,EUR
-T006,2026-08-09,expense,other,20,COP
+T006,2026-08-09,expense,other,20,GBP
 T007,2026-09-05,income,rent,600,EUR
 T010,2026-10-02,expense,groceries,"20,15",EUR
 T011,2026-11-04,income,salary,5000,EUR

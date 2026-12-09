@@ -49,7 +49,8 @@ def validate_amount(raw) -> Decimal:
 def validate_currency(raw) -> str:
     parsed_currency = raw.strip().upper()
     if parsed_currency not in VALID_CURRENCIES:
-        raise ValueError(f"currency can only be EUR, '{raw}' was given as input")
+        options = ", ".join(sorted(VALID_CURRENCIES))
+        raise ValueError(f"currency '{raw}' is not valid. Choose one of: {options}")
     return parsed_currency
 
 def build_transaction(id, raw_date, raw_kind, raw_category, raw_amount, raw_currency) -> Transaction:

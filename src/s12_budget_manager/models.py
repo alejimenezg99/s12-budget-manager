@@ -13,7 +13,7 @@ VALID_INCOME = {"salary", "gifts", "financial", "other"}
 
 VALID_EXPENSES = {"rent", "restaurants", "groceries", "transport", "social", "gifts", "other"}
 
-VALID_CURRENCIES = {"EUR"}
+VALID_CURRENCIES = {"EUR", "USD", "COP"}
 
 
 # Definition of a transaction
